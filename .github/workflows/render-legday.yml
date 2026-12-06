@@ -31,15 +31,21 @@ jobs:
         working-directory: legday-project
         run: npm ci
 
+      - name: Fetch PolyHaven models if needed
+        working-directory: legday-project
+        run: |
+          if [ -f tools/polyhaven.py ]; then
+            python3 tools/polyhaven.py || true
+          fi
+
       - name: Render Remotion video (Full HD)
         working-directory: legday-project
         env:
           CONCURRENCY: ${{ github.event.inputs.concurrency }}
           SCALE: ${{ github.event.inputs.scale }}
         run: |
-          COMP_ID=$(grep -oE 'id=["'"'"'][^"'"'"']+["'"'"']' src/Root.tsx | head -n 1 | sed -E 's/id=["'"'"']([^"'"'"']+)["'"'"']/\1/')
-          echo "Using composition: ${COMP_ID:-LegDay} | concurrency=${CONCURRENCY:-3} | scale=${SCALE:-1}"
-          npx remotion render src/index.ts "${COMP_ID:-LegDay}" out/legday-fhd.mp4 \
+          npx remotion compositions src/index.ts
+          npx remotion render src/index.ts LegDay out/legday-fhd.mp4 \
             --gl=swangle \
             --concurrency="${CONCURRENCY:-3}" \
             --scale="${SCALE:-1}"
